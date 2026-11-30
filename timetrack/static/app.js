@@ -11,14 +11,15 @@ const FLAG_TEXT = {
   missing: "Kein Eintrag an diesem Arbeitstag.",
   pause_short: "Zu wenig Pause eingetragen – gesetzliche Pause wurde automatisch abgezogen.",
   over9: "Mehr als 9 Stunden Arbeitszeit.",
+  au_work: "Arbeitszeit an einem Krankheitstag (AU) eingetragen.",
   tu_over: "Mehr Urlaubstage eingetragen als verfügbar.",
   egz_neg: "Gleitzeittag bei negativem Überstundenkonto.",
   minus_neg: "Minusstunden an diesem Tag führen zu einem negativen Überstundenkonto.",
 };
 const FLAG_COLOR = { open: "red", tu_over: "orange", egz_neg: "orange", minus_neg: "orange",
-  pause_short: "yellow", over9: "yellow", missing: "grey" };
+  pause_short: "yellow", over9: "yellow", au_work: "yellow", missing: "grey" };
 const COLOR_ORDER = ["red", "orange", "yellow", "grey"];
-const NO_WORK_MARKS = ["AU", "EGZ"]; // an diesen Tagen ist keine Arbeitszeit möglich
+const NO_WORK_MARKS = ["EGZ"]; // an diesen Tagen ist keine Arbeitszeit möglich
 
 // Maskiert Text für das Einsetzen in HTML (innerHTML, Attributwerte).
 // JEDER Wert aus Server/Datenbank, der in ein HTML-Template kommt, muss hier durch.
@@ -326,8 +327,8 @@ function renderDay(d) {
   const nextKind = d.entries.length && d.entries[d.entries.length - 1].kind === "work" ? "pause" : "work";
 
   const warnings = d.flags.map((f) => `<li>${FLAG_TEXT[f]}</li>`).join("");
-  // Bei AU/EGZ werden keine Zeiten erfasst; die Zeiteingabe verschwindet.
-  // Ältere Tage mit AU/EGZ UND Zeiten zeigen ihre Zeiten weiter an, damit sie gelöscht werden können.
+  // Bei EGZ werden keine Zeiten erfasst; die Zeiteingabe verschwindet.
+  // Ältere Tage mit EGZ UND Zeiten zeigen ihre Zeiten weiter an, damit sie gelöscht werden können.
   const noWork = NO_WORK_MARKS.includes(d.mark);
   const showTimes = !noWork || d.entries.length > 0;
   let timesHtml;

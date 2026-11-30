@@ -22,6 +22,7 @@ F_OPEN = "open"            # rot: letzter Eintrag ist "work"
 F_MISSING = "missing"      # grau: Arbeitstag ohne Eintrag
 F_PAUSE = "pause_short"    # gelb: zu wenig Pause eingetragen
 F_OVER9 = "over9"          # gelb: mehr als 9 h Arbeit
+F_AU_WORK = "au_work"      # gelb: Arbeitszeit an einem AU-Tag (Krankheit)
 F_TU_OVER = "tu_over"      # orange: mehr Urlaub als verfügbar
 F_EGZ_NEG = "egz_neg"      # orange: Gleitzeittag im/ins Minus
 F_MINUS_NEG = "minus_neg"  # orange: Tag mit Minusstunden erzeugt negatives Konto
@@ -175,6 +176,8 @@ class Ledger:
         r.delta = r.net + credit - r.target
         if r.open:
             r.flags.append(F_OPEN)
+        if mark == "AU" and st:
+            r.flags.append(F_AU_WORK)
         if d >= self.start_date:
             if r.deduction > 0:
                 r.flags.append(F_PAUSE)

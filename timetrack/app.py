@@ -14,7 +14,7 @@ from . import calc, export, holidays, security
 from .db import NOTE_MAX, Database
 
 MARK_NAMES = {"TU": "Urlaub", "AU": "Krankheit", "EGZ": "Gleitzeittag", "NF": "Feiertag"}
-NO_WORK_MARKS = ("AU", "EGZ")  # an diesen Tagen ist keine Arbeitszeit möglich
+NO_WORK_MARKS = ("EGZ",)  # an diesen Tagen ist keine Arbeitszeit möglich
 TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")
 
 

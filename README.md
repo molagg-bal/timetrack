@@ -63,8 +63,8 @@ Farben:
 - **orange**: Urlaub über dem verfügbaren Kontingent; EGZ oder Tag mit Minusstunden,
   durch den das Überstundenkonto negativ ist. Die Markierung verschwindet, sobald das
   Konto später wieder ≥ 0 ist. Geplante EGZ in der Zukunft werden ebenfalls geprüft.
-- **gelb**: zu wenig Pause eingetragen (gesetzliche Pause wurde abgezogen) oder mehr
-  als 9 h Arbeitszeit
+- **gelb**: zu wenig Pause eingetragen (gesetzliche Pause wurde abgezogen), mehr
+  als 9 h Arbeitszeit oder Arbeitszeit an einem AU-Tag (Krankheit)
 - **grau**: vergangener Arbeitstag ohne jeden Eintrag
 
 Trifft mehr als eine Farbe zu, gilt die Reihenfolge rot > orange > gelb > grau; weitere
@@ -94,11 +94,11 @@ und im Excel-Export.
 ## Rechenregeln
 
 - Soll pro Tag Mo–Fr = Wochenarbeitszeit / 5. Sa/So und NF: Soll 0, jede Arbeit dort sind Überstunden.
-- An AU- und EGZ-Tagen ist keine Arbeitszeit möglich: Die Zeiteingabe verschwindet, und
-  das Stempeln auf der Startseite ist gesperrt. Stehen an einem Tag schon Zeiten, lässt
-  sich AU/EGZ nicht setzen (Fehlermeldung).
-- An TU- und NF-Tagen kann gearbeitet werden. Die Arbeitszeit zählt dort komplett als
-  Überstunden; der Urlaubstag bleibt verbraucht.
+- An EGZ-Tagen ist keine Arbeitszeit möglich: Die Zeiteingabe verschwindet, und das
+  Stempeln auf der Startseite ist gesperrt. Stehen an einem Tag schon Zeiten, lässt sich
+  EGZ nicht setzen (Fehlermeldung).
+- An TU-, AU- und NF-Tagen kann gearbeitet werden. Die Arbeitszeit zählt dort komplett als
+  Überstunden; der Urlaubstag bleibt verbraucht. Arbeit an einem AU-Tag wird gelb markiert.
 - TU und AU: Soll gilt als erfüllt. EGZ: Soll wird vom Überstundenkonto abgezogen.
 - Arbeitszeit = Summe der Intervalle von „work“ bis zum nächsten „pause“. Pausen sind die
   Lücken zwischen den Arbeitsintervallen.

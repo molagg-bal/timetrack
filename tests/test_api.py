@@ -214,30 +214,49 @@ def test_decimal_year_values(env):
     assert c.get("/api/years").get_json()["years"][0]["weekly_minutes"] == 2389.8
 
 
-def test_work_blocked_only_on_au_and_egz(env):
+def test_work_blocked_only_on_egz(env):
     c, clock = env
     clock.t = datetime(2026, 11, 6, 9, 0)
-    # Zeiten vorhanden -> AU/EGZ abgelehnt, TU/NF erlaubt
+    # Zeiten vorhanden -> EGZ abgelehnt, TU/AU/NF erlaubt
     c.post("/api/day/2026-11-03/stamps", json={"time": "08:00", "kind": "work"})
     c.post("/api/day/2026-11-03/stamps", json={"time": "12:00", "kind": "pause"})
-    for mark in ("AU", "EGZ"):
-        r = c.put("/api/day/2026-11-03/mark", json={"mark": mark})
-        assert r.status_code == 409 and "Zeiten eingetragen" in r.get_json()["error"]
+    r = c.put("/api/day/2026-11-03/mark", json={"mark": "EGZ"})
+    assert r.status_code == 409 and "Zeiten eingetragen" in r.get_json()["error"]
     d = c.put("/api/day/2026-11-03/mark", json={"mark": "TU"}).get_json()
     assert d["mark"] == "TU" and d["delta"] == 4 * 3600  # Arbeit an TU = Überstunden
-    # AU gesetzt -> keine Zeiten möglich, nach Entfernen wieder
-    c.put("/api/day/2026-11-04/mark", json={"mark": "AU"})
+    assert "au_work" not in d["flags"]
+    # EGZ gesetzt -> keine Zeiten möglich, nach Entfernen wieder
+    c.put("/api/day/2026-11-04/mark", json={"mark": "EGZ"})
     r = c.post("/api/day/2026-11-04/stamps", json={"time": "08:00", "kind": "work"})
-    assert r.status_code == 409 and "AU" in r.get_json()["error"]
+    assert r.status_code == 409 and "EGZ" in r.get_json()["error"]
     c.put("/api/day/2026-11-04/mark", json={"mark": None})
     assert c.post("/api/day/2026-11-04/stamps", json={"time": "08:00", "kind": "work"}).status_code == 200
-    # TU gesetzt -> Zeiten erlaubt
-    c.put("/api/day/2026-11-05/mark", json={"mark": "TU"})
-    assert c.post("/api/day/2026-11-05/stamps", json={"time": "08:00", "kind": "work"}).status_code == 200
     # Startseite: heute EGZ -> Stempeln abgelehnt; heute NF -> erlaubt
     c.put("/api/day/2026-11-06/mark", json={"mark": "EGZ"})
     assert c.post("/api/toggle", json={"from": "pause"}).status_code == 409
     c.put("/api/day/2026-11-06/mark", json={"mark": "NF"})
+    assert c.post("/api/toggle", json={"from": "pause"}).get_json()["state"] == "work"
+
+
+def test_work_on_au_day_allowed_and_yellow(env):
+    c, clock = env
+    clock.t = datetime(2026, 11, 6, 9, 0)
+    # AU zuerst, dann Zeiten
+    c.put("/api/day/2026-11-04/mark", json={"mark": "AU"})
+    c.post("/api/day/2026-11-04/stamps", json={"time": "09:00", "kind": "work"})
+    d = c.post("/api/day/2026-11-04/stamps", json={"time": "11:00", "kind": "pause"}).get_json()
+    assert d["mark"] == "AU" and d["delta"] == 2 * 3600  # Soll durch AU erfüllt, Arbeit = Überstunden
+    assert "au_work" in d["flags"]
+    # erst Zeiten, dann AU
+    c.post("/api/day/2026-11-05/stamps", json={"time": "09:00", "kind": "work"})
+    assert c.put("/api/day/2026-11-05/mark", json={"mark": "AU"}).status_code == 200
+    # AU ohne Zeiten: keine Markierung
+    c.put("/api/day/2026-11-03/mark", json={"mark": "AU"})
+    days = {x["date"]: x for x in c.get("/api/month/2026/11").get_json()["days"]}
+    assert "au_work" in days["2026-11-04"]["flags"] and "au_work" in days["2026-11-05"]["flags"]
+    assert days["2026-11-03"]["flags"] == []
+    # Startseite: heute AU -> Stempeln erlaubt
+    c.put("/api/day/2026-11-06/mark", json={"mark": "AU"})
     assert c.post("/api/toggle", json={"from": "pause"}).get_json()["state"] == "work"
 
 
